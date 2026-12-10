@@ -1,5 +1,7 @@
 # EcoTrack Estonia
 
+[![Open in Streamlit](https://img.shields.io/badge/Open_in-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://nature-field-observations-pasjbfqkeeb6u3sqy4zdyt.streamlit.app/)
+
 ## The Unseen Forest
 
 EcoTrack Estonia is a Python research toolkit for the UF study abroad course Data Storytelling in a Digital Nation. It combines my iNaturalist records with standardized field observations and sets up a separate machine learning analysis of historical bird reporting.
