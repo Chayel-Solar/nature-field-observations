@@ -1,15 +1,58 @@
 """EcoTrack Estonia: local field notebook and iNaturalist synchronization."""
 import json
+import os
+import hashlib
+from pathlib import Path
+from functools import partial
 from datetime import datetime, date, time
 from zoneinfo import ZoneInfo
 import pandas as pd
 import streamlit as st
-from storage import rows, save_session, annotate, export_csv, enrich_session
+from storage import DB, rows, save_session, annotate, export_csv, enrich_session
 from fetch_observations import sync
 from fetch_weather import weather
 from fetch_infrastructure import infrastructure
 
 st.set_page_config(page_title="EcoTrack Estonia",page_icon="🌿",layout="centered")
+
+if os.environ.get("ECOTRACK_LOCAL") == "1":
+    db_path = DB
+else:
+    if not getattr(st.user, "is_logged_in", False):
+        st.title("EcoTrack Estonia")
+        st.write("Sign in to your private research workspace.")
+        if st.button("Sign in with Google"):
+            st.login()
+        st.stop()
+
+    identity = st.user.to_dict()
+    subject = identity.get("sub")
+    issuer = identity.get("iss")
+
+    if not subject or not issuer:
+        st.error("Could not verify your account.")
+        st.stop()
+
+    account_id = hashlib.sha256(
+        json.dumps([issuer, subject]).encode()
+    ).hexdigest()
+
+    db_path = Path("data/users") / (account_id + ".sqlite3")
+
+    st.sidebar.caption(
+        "Signed in as " + str(identity.get("email", "researcher"))
+    )
+
+    if st.sidebar.button("Sign out"):
+        st.logout()
+
+rows = partial(rows, path=db_path)
+save_session = partial(save_session, path=db_path)
+annotate = partial(annotate, path=db_path)
+export_csv = partial(export_csv, path=db_path)
+enrich_session = partial(enrich_session, path=db_path)
+sync = partial(sync, path=db_path)
+
 st.title("🌿 EcoTrack Estonia")
 st.caption("The Unseen Forest · Biodiversity, accessibility & citizen science")
 st.info("Save a session even when you see no birds. Sync iNaturalist later, then link individual records.")
