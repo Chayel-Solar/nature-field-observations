@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.DS_Store
+.streamlit/secrets.toml
+data/*
+!data/.gitkeep
+!data/model_template.csv
+outputs/
+.github/workflows/
